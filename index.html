@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Grammar Quest: Tense Master RPG</title>
+    <style>
+        :root {
+            --primary: #4a148c;
+            --secondary: #00e676;
+            --dark: #1a1a24;
+            --light: #f5f5f5;
+            --danger: #ff1744;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark);
+            color: var(--light);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 700px;
+            background: #2a2a36;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+            border: 3px solid var(--primary);
+        }
+
+        .game-header {
+            background: var(--primary);
+            padding: 15px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-bottom: 3px solid var(--secondary);
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background: #20202c;
+            font-size: 16px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .screen {
+            padding: 25px;
+            min-height: 320px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .story-text {
+            font-style: italic;
+            color: #b3b3cc;
+            margin-bottom: 20px;
+            font-size: 16px;
+            line-height: 1.5;
+            border-left: 4px solid var(--secondary);
+            padding-left: 10px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn {
+            background: #3b3b4f;
+            color: white;
+            border: 2px solid #5a5a75;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--primary);
+            border-color: var(--secondary);
+            transform: translateX(5px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-action {
+            text-align: center;
+            background: var(--secondary);
+            color: var(--dark);
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .btn-action:hover {
+            background: #00b359;
+            color: white;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .feedback.correct {
+            background: rgba(0, 230, 118, 0.2);
+            border: 1px solid var(--secondary);
+            color: var(--secondary);
+        }
+
+        .feedback.wrong {
+            background: rgba(255, 23, 68, 0.2);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .explanation {
+            font-weight: normal;
+            font-size: 14px;
+            margin-top: 5px;
+            color: white;
+        }
+
+        .center-content {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div class="game-header">⚔️ Grammar Quest: Tense Master ⚔️</div>
+        <div class="stats-bar">
+            <div class="stat-item">⭐ Score: <span id="score">0</span></div>
+            <div class="stat-item">❤️ HP: <span id="hp">❤️ ❤️ ❤️ ❤️ ❤️</span></div>
+            <div class="stat-item">🏰 Level: <span id="level-num">1</span>/5</div>
+        </div>
+
+        <div id="start-screen" class="screen center-content">
+            <h2>Welcome, Grammar Hero!</h2>
+            <p style="color: #b3b3cc; max-width: 500px; line-height: 1.6;">
+                The Kingdom of Tense is in danger! Monsters have locked the gates. Defeat 5 stages of monsters by answering 10 crucial grammar questions about English tenses to unlock the ultimate victory!
+            </p>
+            <button class="btn btn-action" onclick="startGame()">Start Your Quest</button>
+        </div>
+
+        <div id="play-screen" class="screen hidden">
+            <div id="story" class="story-text"></div>
+            <div id="question" class="question-text"></div>
+            <div id="options" class="options-grid"></div>
+            <div id="feedback-area" class="feedback hidden"></div>
+            <button id="next-btn" class="btn btn-action hidden" style="margin-top: 20px; width: 100%;" onclick="nextQuestion()">Advance Journey ➡️</button>
+        </div>
+
+        <div id="end-screen" class="screen center-content hidden">
+            <h2 id="end-title">Quest Complete!</h2>
+            <p id="end-msg"></p>
+            <h3 style="color: var(--secondary);">Final Score: <span id="final-score">0</span></h3>
+            <button class="btn btn-action" onclick="restartGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // STAGE 1: GOBLIN (Present Simple vs Continuous)
+            {
+                story: "[STAGE 1] You encounter a Goblin guarding a wooden bridge. He tests your knowledge on habits...",
+                question: "Question 1: 'Every morning, Jack ______ to school at 7 AM.'",
+                options: ["go", "goes", "is going", "went"],
+                correct: 1,
+                exp: "We use Present Simple ('goes') for daily habits and routines with third-person singular subjects (Jack)."
+            },
+            {
+                story: "[STAGE 1] The Goblin looks angry! He points at a bird in the sky right now...",
+                question: "Question 2: 'Look! The magical eagle ______ beautifully over the forest.'",
+                options: ["fly", "flies", "is flying", "flew"],
+                correct: 2,
+                exp: "The exclamation 'Look!' signals an action happening at the moment of speaking. Present Continuous ('is flying') is required."
+            },
+            // STAGE 2: SKELETON KNIGHT (Past Simple)
+            {
+                story: "[STAGE 2] A Skeleton Knight rises from the ground, challenging you with history...",
+                question: "Question 3: 'Yesterday, our brave warriors ______ the battle against the dark orcs.'",
+                options: ["win", "wins", "are winning", "won"],
+                correct: 3,
+                exp: "'Yesterday' indicates a completed action in the past. Therefore, we use the Past Simple form ('won')."
+            },
+            {
+                story: "[STAGE 2] The Knight swings his sword! Identify the correct regular past form...",
+                question: "Question 4: 'Last week, the wizard ______ a protective shield around the village.'",
+                options: ["create", "creates", "created", "was creating"],
+                correct: 2,
+                exp: "'Last week' is a finished past time marker. We add '-ed' to make the regular Past Simple verb ('created')."
+            },
+            // STAGE 3: STONE GOLEM (Past Continuous Interruptions)
+            {
+                story: "[STAGE 3] A heavy Stone Golem blocks the castle gate. He asks about overlapping past events...",
+                question: "Question 5: 'While I ______ for the potion, the dragon suddenly attacked.'",
+                options: ["look", "am looking", "looked", "was looking"],
+                correct: 3,
+                exp: "We use Past Continuous ('was looking') for the longer ongoing action that was interrupted by a sudden short action (attacked)."
+            },
+            {
+                story: "[STAGE 3] The Golem stomps the ground! Answer this to shatter him...",
+                question: "Question 6: 'Alex was reading a spell book when the lights suddenly ______ out.'",
+                options: ["go", "goes", "went", "were going"],
+                correct: 2,
+                exp: "The short, interrupting action in the past must be in the Past Simple form ('went')."
+            },
+            // STAGE 4: SHADOW SORCERER (Present Perfect)
+            {
+                story: "[STAGE 4] A mysterious Shadow Sorcerer floats before you, testing your life experiences...",
+                question: "Question 7: 'I am not hungry. I ______ my lunch already.'",
+                options: ["eat", "ate", "have eaten", "am eating"],
+                correct: 2,
+                exp: "'Already' connected to a present result implies the Present Perfect tense ('have eaten')."
+            },
+            {
+                story: "[STAGE 4] The Sorcerer casts a illusion! Spot the time marker rule...",
+                question: "Question 8: 'She ______ in this magical kingdom since 2018.'",
+                options: ["lives", "is living", "lived", "has lived"],
+                correct: 3,
+                exp: "We use Present Perfect ('has lived') with 'since + point in time' to show an action starting in the past and continuing to the present."
+            },
+            // STAGE 5: THE TENSE DRAGON (Mixed Advanced Tenses)
+            {
+                story: "[FINAL BOSS] The massive Tense Dragon breathes fire! Spot the error in this sentence...",
+                question: "Question 9: Find the error: 'They are studying English history together two days ago.'",
+                options: ["are studying", "English", "together", "two days ago"],
+                correct: 0,
+                exp: "'Two days ago' requires the Past Simple tense ('studied'), not the Present Continuous ('are studying')."
+            },
+            {
+                story: "[FINAL BOSS] One last strike to save the entire world! Choose the correct continuous form...",
+                question: "Question 10: 'At 8 PM last night, we ______ our ultimate battle plans.'",
+                options: ["discuss", "discussed", "are discussing", "were discussing"],
+                correct: 3,
+                exp: "For an action that was in progress at a specific, precise moment in the past ('At 8 PM last night'), we use Past Continuous."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let lives = 5;
+
+        const startScreen = document.getElementById('start-screen');
+        const playScreen = document.getElementById('play-screen');
+        const endScreen = document.getElementById('end-screen');
+        
+        function updateStats() {
+            document.getElementById('score').innerText = score;
+            document.getElementById('level-num').innerText = Math.floor(currentQuestionIndex / 2) + 1;
+            document.getElementById('hp').innerText = "❤️ ".repeat(lives) || "❌ Defeated";
+        }
+
+        function startGame() {
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            playScreen.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            lives = 5;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            updateStats();
+            const currentQuiz = quizData[currentQuestionIndex];
+            
+            document.getElementById('story').innerText = currentQuiz.story;
+            document.getElementById('question').innerText = currentQuiz.question;
+            
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            currentQuiz.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.classList.add('btn');
+                button.innerText = option;
+                button.onclick = () => checkAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+
+            document.getElementById('feedback-area').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+        }
+
+        function checkAnswer(selectedIndex) {
+            const currentQuiz = quizData[currentQuestionIndex];
+            const feedbackArea = document.getElementById('feedback-area');
+            const buttons = document.getElementById('options').getElementsByClassName('btn');
+            
+            for(let btn of buttons) {
+                btn.disabled = true;
+            }
+
+            feedbackArea.classList.remove('hidden');
+            
+            if(selectedIndex === currentQuiz.correct) {
+                feedbackArea.className = "feedback correct";
+                feedbackArea.innerHTML = `✨ VICTORY SLAM! <div class="explanation">${currentQuiz.exp}</div>`;
+                score += 100;
+            } else {
+                feedbackArea.className = "feedback wrong";
+                feedbackArea.innerHTML = `💥 OUCH! DAMAGE TAKEN! <div class="explanation">${currentQuiz.exp}</div>`;
+                lives--;
+            }
+
+            updateStats();
+            document.getElementById('next-btn').classList.remove('hidden');
+
+            if(lives <= 0) {
+                setTimeout(() => endGame(false), 1500);
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if(currentQuestionIndex >= quizData.length) {
+                endGame(true);
+            } else if (lives > 0) {
+                loadQuestion();
+            }
+        }
+
+        function endGame(isWin) {
+            playScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+            
+            const endTitle = document.getElementById('end-title');
+            const endMsg = document.getElementById('end-msg');
+            document.getElementById('final-score').innerText = score;
+
+            if(isWin && lives > 0) {
+                endTitle.innerText = "🏆 Victory! Legendary Tense Master";
+                endTitle.style.color = "var(--secondary)";
+                endMsg.innerText = "Incredible! You successfully conquered all 5 stages, answered all 10 diagnostic questions, and saved the land of English Grammar!";
+            } else {
+                endTitle.innerText = "💀 Game Over";
+                endTitle.style.color = "var(--danger)";
+                endMsg.innerText = "The grammar monsters defeated you. Review your Verb Tenses thoroughly and attempt the dungeon once more!";
+            }
+        }
+
+        function restartGame() {
+            startGame();
+        }
+    </script>
+</body>
+</html>
